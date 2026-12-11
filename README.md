@@ -37,7 +37,7 @@ flowchart LR
   end
   C -- "default" --> MSW[Mock service worker<br/>synthetic ward, FHIR R4]
   C -. "VITE_FHIR_BASE_URL" .-> HAPI[Any FHIR R4 server]
-  UI -. "VITE_DRAFT_API_URL" .-> P[Draft proxy<br/>Cloudflare Worker] --> LLM[LLM API]
+  UI -. "VITE_DRAFT_API_URL" .-> P[Draft proxy<br/>fetch worker] --> LLM[Anthropic or any<br/>OpenAI-compatible model]
 ```
 
 - **FHIR R4:** Patient, Encounter, Location, Observation (LOINC vitals), MedicationRequest,
@@ -65,7 +65,9 @@ VITE_FHIR_BASE_URL=https://hapi.fhir.org/baseR4 VITE_WARD_ID=<Location id> npm r
 ```
 
 Optional AI drafts: deploy [`proxy/worker.ts`](proxy/worker.ts) (instructions are in the file),
-then build with `VITE_DRAFT_API_URL=<worker URL>`.
+then build with `VITE_DRAFT_API_URL=<worker URL>`. The proxy uses Anthropic by default, or any
+OpenAI-compatible model with `MODEL_PROVIDER=openai`, for example an open model hosted in the EU
+([ADR 0006](docs/adr/0006-sovereign-llm-hosting.md)).
 
 ## Quality gates
 

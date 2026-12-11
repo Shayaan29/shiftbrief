@@ -1,22 +1,34 @@
 /**
- * ShiftBrief draft proxy (Cloudflare Worker).
+ * ShiftBrief draft proxy. A standard fetch handler, so it runs on Cloudflare Workers or any
+ * other runtime with the web fetch API (Deno, Bun, workerd), including EU-hosted ones.
  *
  * The browser never sees the API key. This worker:
  * - accepts only POST from ALLOWED_ORIGIN, with a small JSON body,
- * - rate-limits each client IP (per isolate; use a Cloudflare rate-limiting rule in production),
+ * - rate-limits each client IP (per isolate; use the platform's rate limiting in production),
  * - asks the model for JSON that cites the given source IDs, and
  * - returns that JSON unchanged. The app validates it again and runs its own guard, so a bad
  *   or invented answer is dropped in the browser even if this worker is wrong.
  *
- * Deploy: `npx wrangler deploy proxy/worker.ts --name shiftbrief-draft`, then set the secret
- * ANTHROPIC_API_KEY and the vars ALLOWED_ORIGIN and (optionally) MODEL. Build the app with
- * VITE_DRAFT_API_URL set to the worker URL.
+ * Model (see proxy/providers.ts and ADR 0006):
+ * - Default: Anthropic. Set the secret MODEL_API_KEY (ANTHROPIC_API_KEY also works) and
+ *   optionally MODEL.
+ * - EU or self-hosted: set MODEL_PROVIDER=openai, MODEL_API_URL to an OpenAI-compatible base
+ *   URL (https only), MODEL, and MODEL_API_KEY if the server needs one.
+ *
+ * Deploy on Cloudflare: `npx wrangler deploy proxy/worker.ts --name shiftbrief-draft`, then set
+ * the vars above and ALLOWED_ORIGIN. Build the app with VITE_DRAFT_API_URL set to the worker URL.
  */
 
-interface Env {
-  ANTHROPIC_API_KEY: string
+import {
+  buildUpstreamRequest,
+  extractReplyText,
+  parseReplyJson,
+  resolveProvider,
+  type ProviderEnv,
+} from './providers.ts'
+
+export interface Env extends ProviderEnv {
   ALLOWED_ORIGIN: string
-  MODEL?: string
 }
 
 interface DraftRequest {
@@ -84,7 +96,10 @@ export default {
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers })
     if (request.method !== 'POST') return json({ error: 'Method not allowed' }, 405, headers)
 
-    const ip = request.headers.get('CF-Connecting-IP') ?? 'unknown'
+    const ip =
+      request.headers.get('CF-Connecting-IP') ??
+      request.headers.get('X-Forwarded-For')?.split(',')[0]?.trim() ??
+      'unknown'
     if (rateLimited(ip, Date.now())) return json({ error: 'Too many requests' }, 429, headers)
 
     const raw = await request.text()
@@ -97,30 +112,25 @@ export default {
     }
     if (!isDraftRequest(body)) return json({ error: 'Invalid request' }, 400, headers)
 
-    const upstream = await fetch('https://api.anthropic.com/v1/messages', {
-      method: 'POST',
-      headers: {
-        'content-type': 'application/json',
-        'x-api-key': env.ANTHROPIC_API_KEY,
-        'anthropic-version': '2023-06-01',
-      },
-      body: JSON.stringify({
-        model: env.MODEL ?? 'claude-sonnet-5-5',
-        max_tokens: 1500,
-        system: SYSTEM_PROMPT,
-        messages: [{ role: 'user', content: JSON.stringify(body) }],
-      }),
-    })
-    if (!upstream.ok) return json({ error: 'Model request failed' }, 502, headers)
-
-    const result = (await upstream.json()) as { content?: Array<{ type: string; text?: string }> }
-    const text = result.content?.find((c) => c.type === 'text')?.text ?? ''
-    const start = text.indexOf('{')
-    const end = text.lastIndexOf('}')
-    try {
-      return json(JSON.parse(text.slice(start, end + 1)), 200, headers)
-    } catch {
-      return json({ error: 'Model did not return JSON' }, 502, headers)
+    const config = resolveProvider(env)
+    // The reason goes to the worker log only; the browser gets a generic message.
+    if ('error' in config) {
+      console.error(`Draft proxy misconfigured: ${config.error}`)
+      return json({ error: 'Proxy misconfigured' }, 500, headers)
     }
+
+    const { url, init } = buildUpstreamRequest(config, SYSTEM_PROMPT, JSON.stringify(body))
+    let result: unknown
+    try {
+      const upstream = await fetch(url, init)
+      if (!upstream.ok) return json({ error: 'Model request failed' }, 502, headers)
+      result = await upstream.json()
+    } catch {
+      return json({ error: 'Model request failed' }, 502, headers)
+    }
+
+    const draft = parseReplyJson(extractReplyText(config.provider, result))
+    if (draft === undefined) return json({ error: 'Model did not return JSON' }, 502, headers)
+    return json(draft, 200, headers)
   },
 }

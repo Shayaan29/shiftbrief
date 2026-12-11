@@ -12,7 +12,9 @@ handover is a patient-safety risk.
 
 - **Rule-based first.** `src/features/draft/rules.ts` builds an I-PASS draft from the page data
   with templates in German and English. It needs no network or key, so the demo always works.
-- **Optional LLM.** A Cloudflare Worker (`proxy/worker.ts`) holds the API key. The browser sends
+- **Optional LLM.** A Cloudflare Worker (`proxy/worker.ts`) holds the API key. (Amended by
+  [0006](0006-sovereign-llm-hosting.md): the proxy can now use any OpenAI-compatible model,
+  including EU-hosted ones.) The browser sends
   no name or birth date. It sends only age, sex, reason for admission and facts, each with its
   FHIR id.
 - **One guard for both.** `checkDraft` (`src/features/draft/guard.ts`):
