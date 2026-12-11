@@ -23,7 +23,9 @@ jobs:
         with:
           node-version-file: .nvmrc
           cache: npm
-      - run: npm ci
+      # npm ci rejects lockfiles made on Windows because @tailwindcss/oxide-wasm32-wasi bundles
+      # its own dependencies. npm install still follows package-lock.json for every other package.
+      - run: npm install --no-audit --no-fund
       - run: npm run format:check
       - run: npm run lint
       - run: npm run typecheck
@@ -51,7 +53,7 @@ jobs:
         with:
           node-version-file: .nvmrc
           cache: npm
-      - run: npm ci
+      - run: npm install --no-audit --no-fund
       - run: npx playwright install --with-deps chromium webkit
       - run: npm run build
       - run: npm run test:e2e
@@ -72,7 +74,7 @@ jobs:
         with:
           node-version-file: .nvmrc
           cache: npm
-      - run: npm ci
+      - run: npm install --no-audit --no-fund
       - run: npm run build
       - run: npm run lighthouse
       - uses: actions/upload-artifact@v7
