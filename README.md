@@ -28,7 +28,7 @@ npm run dev
 | `npm run format:check`  | Prettier                        |
 | `npm run build`         | Production build into `dist/`   |
 
-CI runs all of these on every push and pull request (`.github/workflows/ci.yml`).
+CI runs all of these on every push and pull request (`.github/workflows/ci.yml`). Each push to `main` that passes is deployed to GitHub Pages: https://shayaan29.github.io/shiftbrief/
 
 ## Decisions
 
