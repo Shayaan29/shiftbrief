@@ -19,7 +19,11 @@ export default defineConfig({
     coverage: {
       provider: 'v8',
       include: ['src/**/*.{ts,tsx}'],
-      exclude: ['src/main.tsx', 'src/test/**'],
+      exclude: ['src/main.tsx', 'src/test/**', 'src/**/*.stories.tsx'],
+      thresholds: {
+        // Clinical scoring must be fully tested.
+        'src/domain/news2.ts': { statements: 100, branches: 100, functions: 100, lines: 100 },
+      },
     },
   },
 })
