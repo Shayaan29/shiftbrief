@@ -17,6 +17,20 @@ Target: the Avelios "Working Student Software Engineering Frontend" role (Munich
 | Mission-critical, ISO 13485                               | Clinical scores tested against reference tables, audit log, E2E tests in CI                                                                |
 | German hospitals                                          | German and English interface from day one                                                                                                  |
 
+### What Avelios announced since this plan (checked 2026-12-11)
+
+| News                                                                                                                                   | What it means for ShiftBrief                                                                                                                     |
+| -------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Partnership with Schwarz Digits (28 Oct 2026): the HIS runs on STACKIT, a sovereign EU cloud. Avelios cites BSI C5 Type 2 attestation. | The draft proxy talks to any OpenAI-compatible endpoint, so the model can run in the EU instead of a US API (ADR 0006).                          |
+| NVIDIA plans an investment (19 Oct 2026). Voice AI now uses NVIDIA Nemotron (21 Oct 2026).                                             | Same proxy change: a self-hosted Nemotron or other open model is a config switch. Voice dictation (stretch) mirrors their Voice AI.              |
+| SAP becomes a strategic investor and "Endorsed App" (Nov 2026). Fresenius invests (2026).                                              | Background for the interview: the HIS is meant to replace hospitals' current SAP-based systems.                                                  |
+| Patient-file chatbot answers "with traceable sources". "Final sign-off stays with the care team."                                      | The same principle as the citation guard and the two-nurse sign-off in ShiftBrief.                                                               |
+| Ward module lists "Seamless Handover". Clinical App Store connects partners "over FHIR and HL7".                                       | ShiftBrief adds a deterioration-aware (NEWS2) handover, not a replacement. A SMART on FHIR launch (stretch) is how an App Store app would start. |
+| About 280 employees, 16 customers, 6 university hospitals, 70+ hospitals on the platform.                                              | Scale to mention in a cover letter.                                                                                                              |
+
+Sources: avelios.com (about, platform/patient-treatment, platform/digital-infrastructure, blog posts on
+NVIDIA and Schwarz Digits).
+
 CareBoard (the existing project) covers the ward overview and task checklist. ShiftBrief goes deeper on one workflow and adds three things CareBoard lacks: real interoperability (FHIR), a clinical algorithm (NEWS2), and guarded AI.
 
 ## Hard rules for Claude
