@@ -1,5 +1,7 @@
 # ShiftBrief — Roadmap
 
+> **Status (2026-12-11):** Phases 0–7 are complete. Live at https://shayaan29.github.io/shiftbrief/. Changes from the plan: oxlint replaces ESLint (ADR 0001), and the synthetic ward comes from a deterministic generator rather than Synthea, because Synthea needs a Java toolchain and output trimming (ADR 0002).
+
 A shift-handover workspace for ward nurses and doctors, built on HL7 FHIR R4 with synthetic data.
 Target: the Avelios "Working Student Software Engineering Frontend" role (Munich).
 

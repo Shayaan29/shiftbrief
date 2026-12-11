@@ -28,7 +28,7 @@ test('500 patients render through a virtualised list', async ({ page }) => {
 
 test('German interface sets the page language', async ({ page }) => {
   await openWard(page)
-  await page.getByRole('button', { name: 'de' }).click()
+  await page.getByRole('button', { name: 'de', exact: true }).click()
   await expect(page.getByRole('heading', { name: 'Stationsübersicht' })).toBeAttached()
   await expect(page.locator('html')).toHaveAttribute('lang', 'de')
   await expectNoAxeViolations(page)

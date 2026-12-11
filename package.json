@@ -17,7 +17,8 @@
     "test:e2e": "playwright test",
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build -o storybook-static",
-    "lighthouse": "lhci autorun"
+    "lighthouse": "lhci autorun",
+    "capture": "node scripts/capture.mjs"
   },
   "dependencies": {
     "@hookform/resolvers": "^7.0.13",

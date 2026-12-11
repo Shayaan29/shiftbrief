@@ -29,15 +29,19 @@ async function shoot(page, name, opts = {}) {
   await page.getByText('Draft — review required').waitFor()
   await shoot(page, 'patient-draft')
 
-  await page.getByRole('region', { name: 'Patient summary' }).getByRole('button', { name: /^Source: Respiration/ }).first().click()
+  await page
+    .getByRole('region', { name: 'Patient summary' })
+    .getByRole('button', { name: /^Source: Respiration/ })
+    .first()
+    .click()
   await page.waitForTimeout(800)
   await shoot(page, 'citation-highlight')
 
-  await page.getByRole('button', { name: 'de' }).click()
+  await page.getByRole('button', { name: 'de', exact: true }).click()
   await page.goto(BASE)
   await page.getByText(/von 20 angezeigt/).waitFor()
   await shoot(page, 'ward-list-de')
-  await page.getByRole('button', { name: 'en' }).click()
+  await page.getByRole('button', { name: 'en', exact: true }).click()
   await page.close()
 }
 
@@ -70,14 +74,24 @@ async function shoot(page, name, opts = {}) {
   await page.getByRole('button', { name: 'Suggest draft' }).click()
   await page.getByText('Draft — review required').waitFor()
   await frame(2400)
-  await page.getByRole('region', { name: 'Patient summary' }).getByRole('button', { name: /^Source: Pulse/ }).first().click()
+  await page
+    .getByRole('region', { name: 'Patient summary' })
+    .getByRole('button', { name: /^Source: Pulse/ })
+    .first()
+    .click()
   await page.waitForTimeout(700)
   await frame(2200)
-  await page.getByRole('region', { name: 'Illness severity' }).getByRole('button', { name: /^Accept/ }).click()
-  await page.getByRole('region', { name: 'Patient summary' }).getByRole('button', { name: /^Accept/ }).click()
+  await page
+    .getByRole('region', { name: 'Illness severity' })
+    .getByRole('button', { name: /^Accept/ })
+    .click()
+  await page
+    .getByRole('region', { name: 'Patient summary' })
+    .getByRole('button', { name: /^Accept/ })
+    .click()
   await page.getByRole('textbox', { name: /Patient summary/ }).scrollIntoViewIfNeeded()
   await frame(2400)
-  await page.getByRole('button', { name: 'de' }).click()
+  await page.getByRole('button', { name: 'de', exact: true }).click()
   await frame(2400)
 
   const { width, height } = frames[0].png
