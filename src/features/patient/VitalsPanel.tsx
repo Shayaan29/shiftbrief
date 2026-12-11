@@ -111,7 +111,11 @@ function VitalChart({
           minWidth={0}
           initialDimension={{ width: 300, height: 128 }}
         >
-          <LineChart data={data} margin={{ top: 4, right: 8, bottom: 0, left: -20 }}>
+          <LineChart
+            accessibilityLayer={false}
+            data={data}
+            margin={{ top: 4, right: 8, bottom: 0, left: -20 }}
+          >
             <ReferenceArea y1={lo} y2={hi} fill="#d1fae5" fillOpacity={0.7} ifOverflow="hidden" />
             <XAxis
               dataKey="at"

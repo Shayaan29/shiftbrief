@@ -13,7 +13,11 @@
     "format:check": "prettier --check .",
     "test": "vitest run",
     "test:watch": "vitest",
-    "test:coverage": "vitest run --coverage"
+    "test:coverage": "vitest run --coverage",
+    "test:e2e": "playwright test",
+    "storybook": "storybook dev -p 6006",
+    "build-storybook": "storybook build -o storybook-static",
+    "lighthouse": "lhci autorun"
   },
   "dependencies": {
     "@hookform/resolvers": "^7.0.13",
@@ -31,7 +35,11 @@
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
+    "@lhci/cli": "^0.17.0",
     "@playwright/test": "^1.66.0",
+    "@storybook/addon-a11y": "^11.0.4",
+    "@storybook/react": "^11.0.4",
+    "@storybook/react-vite": "^11.0.4",
     "@tailwindcss/vite": "^4.3.5",
     "@testing-library/jest-dom": "^8.0.0",
     "@testing-library/react": "^16.3.3",
@@ -46,6 +54,7 @@
     "msw": "^3.0.10",
     "oxlint": "^1.94.0",
     "prettier": "^3.10.2",
+    "storybook": "^11.0.4",
     "tailwindcss": "^4.3.5",
     "typescript": "~7.0.2",
     "vite": "^8.4.0",

@@ -3,11 +3,11 @@ import {
   createRootRoute,
   createRoute,
   createRouter,
+  lazyRouteComponent,
   type RouterHistory,
 } from '@tanstack/react-router'
 import { z } from 'zod'
 import { WardListPage } from '@/features/ward/WardListPage'
-import { PatientPage } from '@/features/patient/PatientPage'
 import { AppShell } from './AppShell'
 
 const rootRoute = createRootRoute({ component: AppShell })
@@ -22,7 +22,8 @@ const wardRoute = createRoute({
 const patientRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/patients/$patientId',
-  component: PatientPage,
+  // The patient page brings in the chart library, so it loads on first visit only.
+  component: lazyRouteComponent(() => import('@/features/patient/PatientPage'), 'PatientPage'),
 })
 
 const routeTree = rootRoute.addChildren([wardRoute, patientRoute])

@@ -16,6 +16,9 @@ import { buildBoardRows, filterRows, parseRiskParam, RISK_BANDS, type BoardRow }
 
 const route = getRouteApi('/')
 
+/** Row height in px, including the 8 px gap. Fits three lines on a phone. */
+const ROW_HEIGHT = 100
+
 export function WardListPage() {
   const { t } = useTranslation()
   const census = useWardCensus(config.wardId)
@@ -150,7 +153,7 @@ function VirtualList({ rows }: { rows: BoardRow[] }) {
   // oxlint-disable-next-line react/incompatible-library
   const virtualizer = useWindowVirtualizer({
     count: rows.length,
-    estimateSize: () => 84,
+    estimateSize: () => ROW_HEIGHT,
     overscan: 8,
     scrollMargin: offset,
     // Render the first rows before layout is known (first paint and tests).
@@ -170,12 +173,14 @@ function VirtualList({ rows }: { rows: BoardRow[] }) {
         return (
           <li
             key={row.patient.patientId}
-            data-index={item.index}
-            ref={virtualizer.measureElement}
             aria-setsize={rows.length}
             aria-posinset={item.index + 1}
             className="absolute top-0 left-0 w-full pb-2"
-            style={{ transform: `translateY(${item.start - virtualizer.options.scrollMargin}px)` }}
+            // Fixed row height: measuring rows after render would shift the list (CLS).
+            style={{
+              height: ROW_HEIGHT,
+              transform: `translateY(${item.start - virtualizer.options.scrollMargin}px)`,
+            }}
           >
             <PatientRow row={row} status={statuses[row.patient.patientId] ?? 'none'} />
           </li>
@@ -211,7 +216,7 @@ function PatientRow({
     <Link
       to="/patients/$patientId"
       params={{ patientId: p.patientId }}
-      className="grid grid-cols-[auto_1fr_auto] items-center gap-x-4 gap-y-1 rounded-lg border border-slate-200 bg-white px-4 py-3 shadow-sm hover:border-slate-400 hover:bg-slate-50 md:grid-cols-[8rem_5rem_1fr_10rem_10rem_auto]"
+      className="grid h-full grid-cols-[auto_1fr_auto] content-center items-center gap-x-4 gap-y-1 overflow-hidden rounded-lg border border-slate-200 bg-white px-4 py-3 shadow-sm hover:border-slate-400 hover:bg-slate-50 md:grid-cols-[8rem_5rem_1fr_10rem_10rem_auto]"
     >
       <span className="col-span-3 md:col-span-1">
         {row.score ? (

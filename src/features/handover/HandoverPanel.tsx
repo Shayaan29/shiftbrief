@@ -51,7 +51,7 @@ export function HandoverPanel({
           draftSlot={draftSlot}
         />
       )}
-      <AuditLog patientId={patientId} />
+      {!record.isPending && <AuditLog patientId={patientId} />}
     </section>
   )
 }

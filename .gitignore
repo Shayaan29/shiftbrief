@@ -24,3 +24,9 @@ dist-ssr
 *.sw?
 
 coverage
+
+# Playwright
+test-results
+playwright-report
+.lighthouseci
+storybook-static
