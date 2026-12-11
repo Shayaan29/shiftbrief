@@ -1,9 +1,10 @@
-import type { MedicationDue, OpenTask, VitalSet, WardPatient } from '@/domain/types'
+import type { MedicationDue, OpenTask, ResourceRef, VitalSet, WardPatient } from '@/domain/types'
 import { ofType } from './bundle'
 import type { FhirClient, SearchResult } from './client'
 import {
   medicationsDue,
   patientsOnScale2,
+  scale2FlagRef,
   toOpenTasks,
   toVitalSets,
   toWardPatients,
@@ -93,6 +94,7 @@ export async function getWardVitals(
 export interface PatientDetail {
   vitals: VitalSet[]
   onScale2: boolean
+  scale2Ref: ResourceRef | undefined
   medications: MedicationRequest[]
   medicationsDue: MedicationDue[]
   tasks: OpenTask[]
@@ -148,6 +150,7 @@ export async function getPatientDetail(
   return {
     vitals: byPatient.get(patientId) ?? [],
     onScale2: patientsOnScale2(ofType(flags.resources, 'Flag')).has(patientId),
+    scale2Ref: scale2FlagRef(ofType(flags.resources, 'Flag'), patientId),
     medications,
     medicationsDue: medicationsDue(medications, now, 4),
     tasks: toOpenTasks(ofType(tasks.resources, 'Task')),

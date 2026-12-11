@@ -204,6 +204,16 @@ export function toVitalSets(observations: Observation[]): {
   return { byPatient, issues }
 }
 
+export function scale2FlagRef(flags: Flag[], patientId: string): ResourceRef | undefined {
+  const flag = flags.find(
+    (f) =>
+      f.status === 'active' &&
+      hasCode(f.code, NEWS2_FLAG_SYSTEM, SPO2_SCALE_2_CODE) &&
+      idFromRef(f.subject.reference) === patientId,
+  )
+  return flag ? `Flag/${flag.id}` : undefined
+}
+
 export function patientsOnScale2(flags: Flag[]): Set<string> {
   const ids = new Set<string>()
   for (const flag of flags) {

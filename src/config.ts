@@ -6,7 +6,7 @@
 const externalBase = import.meta.env.VITE_FHIR_BASE_URL as string | undefined
 
 export const config = {
-  useMockServer: !externalBase,
+  mockServer: !externalBase,
   fhirBaseUrl:
     externalBase ?? new URL(`${import.meta.env.BASE_URL}fhir`, window.location.origin).href,
   wardId: (import.meta.env.VITE_WARD_ID as string | undefined) ?? 'ward-7a',
